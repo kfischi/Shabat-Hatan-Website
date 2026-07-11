@@ -1,0 +1,258 @@
+/* ===== Page ===== */
+.page {
+  min-height: 100vh;
+  background-color: var(--bg-base);
+  padding-bottom: 80px;
+}
+
+/* ===== Header ===== */
+.header {
+  background: var(--bg-deep);
+  border-bottom: 1px solid var(--border);
+  padding: 40px 24px 36px;
+  text-align: center;
+}
+
+.backLink {
+  display: inline-block;
+  color: var(--text-mut);
+  font-size: 0.88rem;
+  margin-bottom: 20px;
+  transition: color 0.2s;
+}
+.backLink:hover { color: var(--fuchsia-soft); }
+
+.title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.8rem, 5vw, 3rem);
+  color: var(--text-hi);
+  font-weight: 900;
+  margin-bottom: 12px;
+}
+
+.subtitle {
+  color: var(--text);
+  font-size: 1rem;
+  max-width: 540px;
+  margin: 0 auto 28px;
+  line-height: 1.7;
+}
+
+/* ===== Progress ===== */
+.progressWrap {
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.progressLabel {
+  font-size: 0.85rem;
+  color: var(--text-mut);
+  margin-bottom: 8px;
+}
+
+.progressBar {
+  height: 8px;
+  background: var(--surface);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--fuchsia);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--glow-fuchsia);
+}
+
+/* ===== Content ===== */
+.content {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 48px 24px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+/* ===== Phase ===== */
+.phase {}
+
+.phaseHeader {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.phaseNum {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--purple);
+  color: #fff;
+  font-weight: 900;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: var(--glow-purple);
+}
+
+.phaseTitle {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  color: var(--text-hi);
+  font-weight: 700;
+}
+
+/* ===== Step List ===== */
+.stepList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ===== Step Card ===== */
+.stepCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  transition: border-color 0.2s;
+}
+.stepCard:hover:not(.stepLocked) { border-color: var(--border-purple); }
+
+.stepDone {
+  border-color: var(--border-brand);
+  background: rgba(255, 0, 144, 0.05);
+}
+
+.stepLocked {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.stepCheck {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg-raise);
+  border: 2px solid var(--border);
+  color: var(--text-mut);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.stepDone .stepCheck {
+  background: var(--fuchsia);
+  border-color: var(--fuchsia);
+  color: #fff;
+}
+.stepLocked .stepCheck {
+  cursor: default;
+  font-size: 1rem;
+}
+
+.stepContent { flex: 1; }
+
+.stepTitle {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  color: var(--text-hi);
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.stepHook {
+  font-size: 0.88rem;
+  color: var(--text-mut);
+  line-height: 1.6;
+}
+
+.stepLockText {
+  font-size: 0.83rem;
+  color: var(--text-dim);
+  line-height: 1.55;
+}
+
+/* ===== Gate Modal ===== */
+.gateOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(6px);
+  z-index: 9200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.gateBox {
+  position: relative;
+  background: var(--bg-deep);
+  border: 1px solid var(--border-brand);
+  border-radius: var(--radius-lg);
+  padding: 40px 32px;
+  max-width: 440px;
+  width: 100%;
+  text-align: center;
+  box-shadow: var(--glow-fuchsia), var(--shadow-card);
+}
+
+.gateClose {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  background: transparent;
+  border: none;
+  color: var(--text-mut);
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 4px;
+}
+.gateClose:hover { color: var(--text-hi); }
+
+.gateIcon { font-size: 2.5rem; margin-bottom: 16px; }
+
+.gateTitle {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  color: var(--text-hi);
+  font-weight: 900;
+  margin-bottom: 14px;
+}
+
+.gateText {
+  font-size: 0.92rem;
+  color: var(--text);
+  line-height: 1.7;
+  margin-bottom: 12px;
+}
+
+.gateBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--whatsapp);
+  color: #fff;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 14px 28px;
+  border-radius: var(--radius-pill);
+  text-decoration: none;
+  box-shadow: 0 4px 20px rgba(37, 211, 102, 0.3);
+  margin-top: 8px;
+  transition: background 0.2s;
+}
+.gateBtn:hover { background: var(--whatsapp-dark); }
