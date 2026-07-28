@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>תודה על הרכישה · Multibrawn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FBF8FF; --bg-2:#F3ECFD; --plum:#1A0B2E;
+    --violet-soft:#66557E; --violet:#A06BFF; --fuchsia:#FF0090; --line:#E7DEF7;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+    padding:24px; background:var(--bg); color:var(--plum);
+    font-family:'Heebo',system-ui,-apple-system,Arial,sans-serif;
+  }
+  .card{
+    background:#fff; border:1px solid var(--line); border-radius:16px;
+    padding:40px 32px; max-width:520px; width:100%; text-align:center;
+  }
+  h1{
+    font-family:'Frank Ruhl Libre',Georgia,serif;
+    font-size:26px; font-weight:700; margin:0 0 12px;
+  }
+  .lede{color:var(--violet-soft); font-size:16px; line-height:1.8; margin:0 0 28px;}
+  .cta{
+    display:inline-block; background:var(--fuchsia); color:#fff; text-decoration:none;
+    padding:16px 34px; border-radius:8px; font-weight:500; font-size:17px;
+  }
+  .note{
+    margin:24px 0 0; padding-top:20px; border-top:1px solid var(--line);
+    color:var(--violet-soft); font-size:14px; line-height:1.7;
+  }
+  .note a{color:var(--violet); text-decoration:none;}
+  .fallback{
+    background:var(--bg-2); border-radius:8px; padding:18px 20px;
+    color:var(--violet-soft); font-size:15px; line-height:1.8; margin:0 0 24px;
+  }
+  [hidden]{display:none !important;}
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>התשלום התקבל</h1>
+
+    <div id="with-link" hidden>
+      <p class="lede">המדריך התפעולי לשבת חתן מוכן ומחכה לך.</p>
+      <p style="margin:0;"><a class="cta" id="guide-link" href="#">לפתיחת המדריך</a></p>
+      <p class="note">
+        שלחנו לך את הקישור גם במייל, כדי שיישאר שמור אצלך.<br>
+        לא הגיע? <a href="https://wa.me/972523983394">דברו איתנו בוואטסאפ</a>
+      </p>
+    </div>
+
+    <div id="without-link" hidden>
+      <p class="lede">תודה על הרכישה.</p>
+      <p class="fallback">
+        שלחנו את הקישור למדריך לכתובת המייל שלך — הוא אמור להגיע תוך דקה.
+        שווה להציץ גם בתיקיית הספאם.
+      </p>
+      <p style="margin:0;"><a class="cta" href="https://wa.me/972523983394">דברו איתנו בוואטסאפ</a></p>
+    </div>
+  </div>
+
+<script>
+  (function () {
+    var params = new URLSearchParams(window.location.search);
+
+    // TODO(kfir): pin to the parameter GROW actually appends to the success URL.
+    var KEYS = ['id', 'transaction_id', 'transactionId', 'transactionToken', 'asmachta'];
+
+    var id = '';
+    for (var i = 0; i < KEYS.length; i++) {
+      var value = params.get(KEYS[i]);
+      if (value) { id = value.trim(); break; }
+    }
+
+    if (id) {
+      // The token is an HMAC held on the server, so the page passes the id
+      // alone; the guide function authorises it against the sales sheet.
+      var href = '/.netlify/functions/guide?id=' + encodeURIComponent(id);
+      var token = params.get('t');
+      if (token) href += '&t=' + encodeURIComponent(token);
+      document.getElementById('guide-link').setAttribute('href', href);
+      document.getElementById('with-link').hidden = false;
+    } else {
+      document.getElementById('without-link').hidden = false;
+    }
+  })();
+</script>
+</body>
+</html>

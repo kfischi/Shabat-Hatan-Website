@@ -1,11 +1,32 @@
 import type { LeadRecord } from './types'
 import { brand } from './config'
-import { buildAraditSummary } from './whatsapp'
+
+/** The lead summary Aradit reads, shared by every message we send her. */
+function buildAraditSummary(lead: LeadRecord): string {
+  return [
+    'ליד חדש שולם — Multibrawn שבת חתן',
+    `שם: ${lead.contactName} | טלפון: ${lead.phone}`,
+    lead.email ? `אימייל: ${lead.email}` : null,
+    lead.coupleNames ? `חתן וכלה: ${lead.coupleNames}` : null,
+    `תאריך מבוקש: ${lead.weddingDate}${lead.altDate ? ` (חלופי: ${lead.altDate})` : ''}`,
+    `אורחים: ${lead.guestsCount}${lead.roomsCount ? ` | חדרים: ${lead.roomsCount}` : ''}`,
+    `אזור: ${lead.region}`,
+    lead.kashrutLevel ? `כשרות: ${lead.kashrutLevel}` : null,
+    lead.prayerNusach ? `נוסח: ${lead.prayerNusach}` : null,
+    lead.venueBudget ? `תקציב מתחם: ${lead.venueBudget}` : null,
+    lead.priorities ? `עדיפויות: ${lead.priorities}` : null,
+    lead.answerDeadline ? `צריכים תשובה עד: ${lead.answerDeadline}` : null,
+    lead.notes ? `הערות: ${lead.notes}` : null,
+    `מזהה תשלום: ${lead.paymentId ?? '-'}`,
+  ]
+    .filter(Boolean)
+    .join('\n')
+}
 
 const RESEND_ENDPOINT = 'https://api.resend.com/emails'
 
 export function isEmailConfigured(): boolean {
-  return Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM)
+  return Boolean(process.env.RESEND_API_KEY && process.env.FROM_EMAIL)
 }
 
 interface SendArgs {
@@ -17,8 +38,8 @@ interface SendArgs {
 
 async function sendEmail({ to, subject, html, replyTo }: SendArgs): Promise<void> {
   const apiKey = process.env.RESEND_API_KEY
-  const from = process.env.EMAIL_FROM
-  if (!apiKey || !from) throw new Error('RESEND_API_KEY / EMAIL_FROM are not configured')
+  const from = process.env.FROM_EMAIL
+  if (!apiKey || !from) throw new Error('RESEND_API_KEY / FROM_EMAIL are not configured')
 
   const res = await fetch(RESEND_ENDPOINT, {
     method: 'POST',
@@ -54,7 +75,7 @@ export async function emailGuideToCustomer(lead: LeadRecord, guideUrl: string): 
   await sendEmail({
     to: lead.email,
     subject: 'המדריך לשבת חתן — Multibrawn',
-    replyTo: process.env.ARADIT_EMAIL,
+    replyTo: process.env.ARDIT_EMAIL,
     html: layout(`
       <h1 style="font-size:24px;margin:0 0 16px;">היי ${escapeHtml(lead.contactName)}, תודה! 🎉</h1>
       <p style="font-size:16px;line-height:1.7;color:#66557e;margin:0 0 24px;">
@@ -73,8 +94,8 @@ export async function emailGuideToCustomer(lead: LeadRecord, guideUrl: string): 
 }
 
 export async function emailLeadToAradit(lead: LeadRecord): Promise<void> {
-  const to = process.env.ARADIT_EMAIL
-  if (!to) throw new Error('ARADIT_EMAIL is not configured')
+  const to = process.env.ARDIT_EMAIL
+  if (!to) throw new Error('ARDIT_EMAIL is not configured')
 
   const summary = escapeHtml(buildAraditSummary(lead))
   const waLink = `https://wa.me/${lead.phone.replace(/\D/g, '').replace(/^0/, '972')}`
@@ -103,6 +124,11 @@ function escapeHtml(value: string): string {
     .replace(/"/g, '&quot;')
 }
 
+/**
+ * The free lead-magnet guide for the questionnaire funnel. This is the public
+ * interactive guide — not the paid operational guide, which lives behind the
+ * token-gated `guide` function and is never linked from here.
+ */
 export function guideUrl(): string {
-  return process.env.GUIDE_URL || `${brand.siteUrl}/guide.html`
+  return process.env.GUIDE_URL || `${brand.siteUrl}/guide`
 }
