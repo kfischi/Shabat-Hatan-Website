@@ -3,7 +3,7 @@
 const crypto = require('crypto')
 const { buildGuideLink } = require('./lib/token')
 const { normalizePhone } = require('./lib/phone')
-const { hebrewReason } = require('./lib/retry')
+const { hebrewReason, withDeadline } = require('./lib/retry')
 const { sendGuideToCustomer, sendAlertToAradit } = require('./lib/mailer')
 const { transactionExists, appendSale } = require('./lib/sheets')
 
@@ -102,11 +102,20 @@ function verifySignature(event, raw) {
   return false
 }
 
+// Netlify kills a synchronous function at 10s. Retries across the lookup, the
+// two sends and the append share this budget, leaving headroom to still write
+// the outcome row and answer GROW.
+const BUDGET_MS = 7500
+
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') {
     return { statusCode: 405, body: 'Method Not Allowed' }
   }
 
+  return withDeadline(BUDGET_MS, () => handlePayment(event))
+}
+
+async function handlePayment(event) {
   try {
     const { raw, fields } = readPayload(event)
 

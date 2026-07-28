@@ -82,10 +82,17 @@ async function sheetsFetch(path, options = {}) {
 /**
  * Column B holds the transaction id. GROW retries webhooks, so this is the
  * guard that stops a customer receiving the guide twice.
+ *
+ * Deliberately not retried. Netlify gives the function ten seconds in total,
+ * and the two email sends plus the row append already claim most of it. A
+ * failed lookup here is recoverable — the caller continues and the worst case
+ * is one duplicate email — whereas spending seven seconds on retries can time
+ * the whole function out, which makes GROW redeliver and causes the very
+ * duplicate this check exists to prevent.
  */
 async function transactionExists(transactionId) {
   const range = encodeURIComponent(`${SHEET_TAB}!B:B`)
-  const data = await withRetry('sheets:lookup', () => sheetsFetch(`/values/${range}`))
+  const data = await sheetsFetch(`/values/${range}`)
   const rows = data.values || []
   return rows.some((row) => row[0] && String(row[0]).trim() === String(transactionId).trim())
 }
