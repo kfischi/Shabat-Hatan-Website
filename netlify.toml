@@ -4,3 +4,12 @@
 
 [build.environment]
   NODE_VERSION = "20"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# esbuild only traces `require`d JavaScript, so the guide — which is read at
+# runtime via fs — has to be declared explicitly or it never enters the bundle.
+[functions.guide]
+  included_files = ["netlify/functions/private/**"]

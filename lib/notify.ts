@@ -1,17 +1,12 @@
 import type { LeadRecord } from './types'
 import {
-  isWhatsAppConfigured,
-  sendGuideToCustomer,
-  sendLeadToAradit,
-} from './whatsapp'
-import {
   isEmailConfigured,
   emailGuideToCustomer,
   emailLeadToAradit,
   guideUrl,
 } from './email'
 
-export type Channel = 'whatsapp' | 'email' | 'none'
+export type Channel = 'email' | 'none'
 
 export interface DeliveryResult {
   channel: Channel
@@ -33,12 +28,11 @@ function sleep(ms: number): Promise<void> {
 
 /**
  * Retries transient failures only. A misconfiguration or a rejected recipient
- * fails the same way every time, so retrying it just delays the fallback.
+ * fails the same way every time, so retrying it just delays the outcome.
  */
 function isRetryable(err: unknown): boolean {
   const message = err instanceof Error ? err.message : String(err)
   if (/not configured|no email address/i.test(message)) return false
-  // Resend/Twilio client errors (4xx) are permanent; 429 and 5xx are worth a retry.
   if (/responded 4(?!29)\d\d/.test(message)) return false
   return true
 }
@@ -60,74 +54,44 @@ async function withRetry(label: string, fn: () => Promise<void>): Promise<void> 
   throw lastError
 }
 
-/**
- * Walks the channel list in priority order and stops at the first success.
- * Every channel that errors is logged and then skipped, so a single broken
- * integration can never block the others.
- */
 async function deliver(
   label: string,
-  candidates: Array<{ channel: Channel; available: boolean; send: () => Promise<void> }>
+  available: boolean,
+  send: () => Promise<void>
 ): Promise<DeliveryResult> {
-  const skipped: string[] = []
+  if (!available) return { channel: 'none', detail: 'לא נשלח — אימייל לא מוגדר' }
 
-  for (const candidate of candidates) {
-    if (!candidate.available) {
-      skipped.push(`${candidate.channel}: לא מוגדר`)
-      continue
-    }
-    try {
-      await withRetry(`${label}/${candidate.channel}`, candidate.send)
-      return { channel: candidate.channel, detail: `נשלח ב-${hebrewChannel(candidate.channel)}` }
-    } catch (err) {
-      const message = err instanceof Error ? err.message : String(err)
-      console.error(`[notify] ${label} via ${candidate.channel} failed`, err)
-      skipped.push(`${candidate.channel}: ${message.slice(0, 120)}`)
-    }
+  try {
+    await withRetry(label, send)
+    return { channel: 'email', detail: 'נשלח באימייל' }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err)
+    console.error(`[notify] ${label} failed`, err)
+    return { channel: 'none', detail: `לא נשלח — ${message.slice(0, 120)}` }
   }
-
-  return { channel: 'none', detail: `לא נשלח — ${skipped.join(' | ') || 'אין ערוץ זמין'}` }
-}
-
-function hebrewChannel(channel: Channel): string {
-  if (channel === 'whatsapp') return 'וואטסאפ'
-  if (channel === 'email') return 'אימייל'
-  return 'ללא'
 }
 
 /**
- * Fans the paid-lead notifications out across every configured channel.
- * Never throws: the caller has already taken the customer's money, so a
+ * Notifies both parties about a paid lead. WhatsApp is deliberately not
+ * automated: Aradit sends it by hand from the wa.me link in her alert email.
+ *
+ * Never throws — the caller has already taken the customer's money, so a
  * delivery problem must be recorded rather than surfaced as a failed webhook.
  */
 export async function notifyPaidLead(lead: LeadRecord): Promise<NotifyOutcome> {
   const url = guideUrl()
 
   const [customer, aradit] = await Promise.all([
-    deliver('guide-to-customer', [
-      {
-        channel: 'whatsapp',
-        available: isWhatsAppConfigured(),
-        send: () => sendGuideToCustomer(lead, url),
-      },
-      {
-        channel: 'email',
-        available: isEmailConfigured() && Boolean(lead.email),
-        send: () => emailGuideToCustomer(lead, url),
-      },
-    ]),
-    deliver('lead-to-aradit', [
-      {
-        channel: 'whatsapp',
-        available: isWhatsAppConfigured(),
-        send: () => sendLeadToAradit(lead),
-      },
-      {
-        channel: 'email',
-        available: isEmailConfigured() && Boolean(process.env.ARADIT_EMAIL),
-        send: () => emailLeadToAradit(lead),
-      },
-    ]),
+    deliver(
+      'guide-to-customer',
+      isEmailConfigured() && Boolean(lead.email),
+      () => emailGuideToCustomer(lead, url)
+    ),
+    deliver(
+      'lead-to-aradit',
+      isEmailConfigured() && Boolean(process.env.ARDIT_EMAIL),
+      () => emailLeadToAradit(lead)
+    ),
   ])
 
   return { customer, aradit }
