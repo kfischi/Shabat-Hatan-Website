@@ -53,3 +53,39 @@ export type BotAction =
   | { type: 'SET_TYPING'; value: boolean }
   | { type: 'NEXT_STEP'; step: BotStep }
   | { type: 'SAVE_ANSWER'; key: keyof BotState['answers']; value: string }
+
+export interface QuestionnaireData {
+  contactName: string
+  phone: string
+  email?: string
+  coupleNames?: string
+  weddingDate: string
+  altDate?: string
+  guestsCount: string
+  roomsCount?: string
+  region: string
+  kashrutLevel?: string
+  prayerNusach?: string
+  synagogueOnSite?: string
+  privateDiningRoom?: string
+  extraRequirements?: string
+  giftsForRooms?: boolean
+  giftsBranding?: boolean
+  giftsBudget?: string
+  cateringStyle?: string
+  cateringService?: string
+  musicPrayer?: string
+  kashrutSupervisor?: string
+  sideEvents?: string
+  venueBudget?: string
+  priorities?: string
+  answerDeadline?: string
+  notes?: string
+  agreedToTerms: boolean
+}
+
+export interface LeadRecord extends QuestionnaireData {
+  createdAt: string
+  paymentStatus: 'pending' | 'paid' | 'failed'
+  paymentId?: string
+}

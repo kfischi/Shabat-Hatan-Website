@@ -1,0 +1,358 @@
+.page {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #f3e9fb 0%, #ece3fb 100%);
+  padding: 24px 16px 120px;
+}
+
+.container {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.topBar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 20px;
+}
+
+.topBarBar {
+  width: 64px;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #a855f7, #22d3ee);
+}
+
+.brand {
+  text-align: left;
+  font-weight: 700;
+  color: #7c3aed;
+  margin-bottom: 8px;
+}
+
+.brand span {
+  color: #22d3ee;
+}
+
+.heroTitle {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #1e1033;
+  margin: 4px 0 8px;
+  line-height: 1.25;
+}
+
+.heroTitle .accent {
+  background: linear-gradient(90deg, #a855f7, #22d3ee);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.heroSubtitle {
+  color: #4b3a6b;
+  font-weight: 600;
+  margin-bottom: 24px;
+}
+
+.guideCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 16px;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.08);
+}
+
+.guideIcon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #a855f7, #22d3ee);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.guideTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: #1e1033;
+  margin-bottom: 2px;
+}
+
+.freeBadge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: linear-gradient(90deg, #a855f7, #22d3ee);
+  color: #fff;
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+.guideBody {
+  color: #6b5c8a;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.stepCard {
+  background: #ffffff;
+  border-radius: 22px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.08);
+}
+
+.stepHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.stepNumber {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #a855f7, #22d3ee);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stepTitle {
+  font-weight: 800;
+  color: #1e1033;
+  font-size: 1.05rem;
+}
+
+.stepHint {
+  color: #8b7ab0;
+  font-size: 0.85rem;
+  margin-bottom: 16px;
+}
+
+.field {
+  margin-bottom: 16px;
+}
+
+.field:last-child {
+  margin-bottom: 0;
+}
+
+.label {
+  display: block;
+  font-weight: 700;
+  color: #362654;
+  font-size: 0.9rem;
+  margin-bottom: 6px;
+}
+
+.optional {
+  font-weight: 400;
+  color: #a396c2;
+  font-size: 0.8rem;
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  border: 1px solid #e6dcf7;
+  background: #faf7ff;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 0.95rem;
+  color: #1e1033;
+  font-family: inherit;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: #b6a9d4;
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  outline: 2px solid #a855f7;
+  outline-offset: 1px;
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 72px;
+}
+
+.note {
+  background: #fdf3e8;
+  border: 1px solid #f3dbb4;
+  color: #6b4d1c;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  margin-bottom: 14px;
+}
+
+.giftCard {
+  border: 1px solid #f0c9e6;
+  background: #fdf3fa;
+  border-radius: 18px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.giftHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  color: #7c3aed;
+  margin-bottom: 4px;
+}
+
+.giftSubtitle {
+  color: #8a6ba3;
+  font-size: 0.85rem;
+  margin-bottom: 14px;
+}
+
+.checkRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-weight: 600;
+  color: #362654;
+  font-size: 0.92rem;
+}
+
+.checkRow input {
+  width: 18px;
+  height: 18px;
+  accent-color: #a855f7;
+}
+
+.priceBox {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 20px;
+  text-align: center;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.08);
+}
+
+.priceAmount {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: #7c3aed;
+}
+
+.priceLabel {
+  font-weight: 700;
+  color: #1e1033;
+  margin-top: 2px;
+}
+
+.priceHint {
+  color: #8b7ab0;
+  font-size: 0.85rem;
+  margin-top: 6px;
+  line-height: 1.5;
+}
+
+.termsBox {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.08);
+}
+
+.termsTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  color: #16a34a;
+  margin-bottom: 12px;
+}
+
+.termsList {
+  color: #4b3a6b;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  padding-inline-start: 18px;
+  margin-bottom: 14px;
+}
+
+.termsCheck {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #1e1033;
+}
+
+.termsCheck input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: #16a34a;
+  flex-shrink: 0;
+}
+
+.footerBar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  background: #fff;
+  box-shadow: 0 -8px 24px rgba(124, 58, 237, 0.1);
+  padding: 12px 16px;
+  display: flex;
+  gap: 10px;
+  z-index: 20;
+}
+
+.navButton {
+  flex: 1;
+  border: none;
+  border-radius: 14px;
+  padding: 14px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.navButtonSecondary {
+  background: #f2ecfb;
+  color: #7c3aed;
+}
+
+.navButtonPrimary {
+  background: linear-gradient(90deg, #a855f7, #22d3ee);
+  color: #fff;
+}
+
+.navButtonPrimary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.errorText {
+  color: #dc2626;
+  font-size: 0.8rem;
+  margin-top: 4px;
+}
