@@ -33,7 +33,31 @@ const HEADERS = [
   'מועד יעד למענה',
   'הערות',
   'מזהה תשלום',
+  'מדריך נשלח ללקוח',
+  'התראה לערדית',
 ]
+
+/** 1-based column indices, kept next to HEADERS so they cannot drift apart. */
+const COL = {
+  paymentStatus: HEADERS.indexOf('סטטוס תשלום') + 1,
+  paymentId: HEADERS.indexOf('מזהה תשלום') + 1,
+  guideDelivery: HEADERS.indexOf('מדריך נשלח ללקוח') + 1,
+  araditDelivery: HEADERS.indexOf('התראה לערדית') + 1,
+} as const
+
+/** Converts a 1-based column index to its A1 letter(s). */
+function colLetter(index: number): string {
+  let n = index
+  let letters = ''
+  while (n > 0) {
+    const rem = (n - 1) % 26
+    letters = String.fromCharCode(65 + rem) + letters
+    n = Math.floor((n - 1) / 26)
+  }
+  return letters
+}
+
+const LAST_COL = colLetter(HEADERS.length)
 
 function getAuth() {
   const email = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL
@@ -121,7 +145,7 @@ async function ensureSheetFormatted(sheetId: string) {
           addConditionalFormatRule: {
             index: 0,
             rule: {
-              ranges: [{ sheetId: sheetGridId, startColumnIndex: 1, endColumnIndex: 2 }],
+              ranges: [{ sheetId: sheetGridId, startColumnIndex: COL.paymentStatus - 1, endColumnIndex: COL.paymentStatus }],
               booleanRule: {
                 condition: { type: 'TEXT_EQ', values: [{ userEnteredValue: 'שולם' }] },
                 format: {
@@ -136,7 +160,7 @@ async function ensureSheetFormatted(sheetId: string) {
           addConditionalFormatRule: {
             index: 0,
             rule: {
-              ranges: [{ sheetId: sheetGridId, startColumnIndex: 1, endColumnIndex: 2 }],
+              ranges: [{ sheetId: sheetGridId, startColumnIndex: COL.paymentStatus - 1, endColumnIndex: COL.paymentStatus }],
               booleanRule: {
                 condition: { type: 'TEXT_EQ', values: [{ userEnteredValue: 'ממתין לתשלום' }] },
                 format: {
@@ -151,12 +175,55 @@ async function ensureSheetFormatted(sheetId: string) {
           addConditionalFormatRule: {
             index: 0,
             rule: {
-              ranges: [{ sheetId: sheetGridId, startColumnIndex: 1, endColumnIndex: 2 }],
+              ranges: [{ sheetId: sheetGridId, startColumnIndex: COL.paymentStatus - 1, endColumnIndex: COL.paymentStatus }],
               booleanRule: {
                 condition: { type: 'TEXT_EQ', values: [{ userEnteredValue: 'נכשל' }] },
                 format: {
                   backgroundColor: { red: 0.98, green: 0.82, blue: 0.82 },
                   textFormat: { foregroundColor: { red: 0.6, green: 0.08, blue: 0.08 }, bold: true },
+                },
+              },
+            },
+          },
+        },
+        // Any delivery cell that starts with "לא נשלח" needs Aradit's attention.
+        {
+          addConditionalFormatRule: {
+            index: 0,
+            rule: {
+              ranges: [
+                {
+                  sheetId: sheetGridId,
+                  startColumnIndex: COL.guideDelivery - 1,
+                  endColumnIndex: COL.araditDelivery,
+                },
+              ],
+              booleanRule: {
+                condition: { type: 'TEXT_STARTS_WITH', values: [{ userEnteredValue: 'לא נשלח' }] },
+                format: {
+                  backgroundColor: { red: 0.98, green: 0.82, blue: 0.82 },
+                  textFormat: { foregroundColor: { red: 0.6, green: 0.08, blue: 0.08 }, bold: true },
+                },
+              },
+            },
+          },
+        },
+        {
+          addConditionalFormatRule: {
+            index: 0,
+            rule: {
+              ranges: [
+                {
+                  sheetId: sheetGridId,
+                  startColumnIndex: COL.guideDelivery - 1,
+                  endColumnIndex: COL.araditDelivery,
+                },
+              ],
+              booleanRule: {
+                condition: { type: 'TEXT_STARTS_WITH', values: [{ userEnteredValue: 'נשלח' }] },
+                format: {
+                  backgroundColor: { red: 0.78, green: 0.94, blue: 0.82 },
+                  textFormat: { foregroundColor: { red: 0.05, green: 0.4, blue: 0.15 } },
                 },
               },
             },
@@ -204,6 +271,8 @@ function rowFromLead(lead: LeadRecord): (string | number | boolean)[] {
     lead.answerDeadline ?? '',
     lead.notes ?? '',
     lead.paymentId ?? '',
+    '',
+    '',
   ]
 }
 
@@ -235,7 +304,7 @@ export async function getLeadByRow(rowNumber: number): Promise<LeadRecord | null
   const sheets = await getSheetsClient()
   const res = await sheets.spreadsheets.values.get({
     spreadsheetId: sheetId,
-    range: `${SHEET_NAME}!A${rowNumber}:AC${rowNumber}`,
+    range: `${SHEET_NAME}!A${rowNumber}:${LAST_COL}${rowNumber}`,
   })
   const row = res.data.values?.[0]
   if (!row) return null
@@ -316,18 +385,42 @@ export async function updateLeadPaymentStatus(
   if (rowNumber < 1) return
 
   const sheets = await getSheetsClient()
+  const statusCol = colLetter(COL.paymentStatus)
   await sheets.spreadsheets.values.update({
     spreadsheetId: sheetId,
-    range: `${SHEET_NAME}!B${rowNumber}:B${rowNumber}`,
+    range: `${SHEET_NAME}!${statusCol}${rowNumber}`,
     valueInputOption: 'USER_ENTERED',
     requestBody: { values: [[statusLabel(status)]] },
   })
   if (paymentId) {
+    const idCol = colLetter(COL.paymentId)
     await sheets.spreadsheets.values.update({
       spreadsheetId: sheetId,
-      range: `${SHEET_NAME}!AC${rowNumber}:AC${rowNumber}`,
+      range: `${SHEET_NAME}!${idCol}${rowNumber}`,
       valueInputOption: 'USER_ENTERED',
       requestBody: { values: [[paymentId]] },
     })
   }
+}
+
+/** Records how each notification actually reached its recipient, so a silent
+ *  delivery failure is visible in the sheet instead of being lost in logs. */
+export async function updateLeadDelivery(
+  rowNumber: number,
+  guideDetail: string,
+  araditDetail: string
+): Promise<void> {
+  const sheetId = process.env.GOOGLE_SHEET_ID
+  if (!sheetId) throw new Error('GOOGLE_SHEET_ID is not configured')
+  if (rowNumber < 1) return
+
+  const sheets = await getSheetsClient()
+  const startCol = colLetter(COL.guideDelivery)
+  const endCol = colLetter(COL.araditDelivery)
+  await sheets.spreadsheets.values.update({
+    spreadsheetId: sheetId,
+    range: `${SHEET_NAME}!${startCol}${rowNumber}:${endCol}${rowNumber}`,
+    valueInputOption: 'USER_ENTERED',
+    requestBody: { values: [[guideDetail, araditDetail]] },
+  })
 }

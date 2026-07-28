@@ -1,5 +1,14 @@
 import twilio from 'twilio'
 import type { LeadRecord } from './types'
+import { brand } from './config'
+
+export function isWhatsAppConfigured(): boolean {
+  return Boolean(
+    process.env.TWILIO_ACCOUNT_SID &&
+      process.env.TWILIO_AUTH_TOKEN &&
+      process.env.TWILIO_WHATSAPP_FROM
+  )
+}
 
 function getClient() {
   const sid = process.env.TWILIO_ACCOUNT_SID
@@ -10,35 +19,45 @@ function getClient() {
   return twilio(sid, token)
 }
 
-function toWhatsAppAddress(phone: string): string {
+/** Normalises an Israeli or already-international number to a whatsapp: address. */
+export function toWhatsAppAddress(phone: string): string {
   const digits = phone.replace(/\D/g, '')
   const intl = digits.startsWith('0') ? `972${digits.slice(1)}` : digits
   return `whatsapp:+${intl}`
 }
 
-export async function sendGuideToCustomer(lead: LeadRecord): Promise<void> {
+export function araditNumber(): string {
+  return process.env.ARADIT_WHATSAPP_NUMBER || brand.whatsappNumber
+}
+
+export async function sendGuideToCustomer(lead: LeadRecord, guideUrl: string): Promise<void> {
   const from = process.env.TWILIO_WHATSAPP_FROM
-  const guideUrl = process.env.GUIDE_PDF_URL
   if (!from) throw new Error('TWILIO_WHATSAPP_FROM is not configured')
-  if (!guideUrl) throw new Error('GUIDE_PDF_URL is not configured')
 
   const client = getClient()
   await client.messages.create({
     from: `whatsapp:${from}`,
     to: toWhatsAppAddress(lead.phone),
-    body: `היי ${lead.contactName}, תודה שמילאתם את הפרטים! 🎉\n\nמצורף המדריך לשבת חתן שהבטחנו — הכל על מה שבאמת עולה, מה שוכחים להזמין ואיך לא מפסידים כסף.\n\nערדית תחזור אליכם תוך 5 ימי עסקים עם הצעות מותאמות.`,
-    mediaUrl: [guideUrl],
+    body: `היי ${lead.contactName}, תודה שמילאתם את הפרטים! 🎉\n\nהנה המדריך לשבת חתן שהבטחנו — מה באמת עולה, מה שוכחים להזמין ואיפה מפסידים כסף:\n${guideUrl}\n\nערדית תחזור אליכם עם הצעות מותאמות בהקדם.`,
   })
 }
 
 export async function sendLeadToAradit(lead: LeadRecord): Promise<void> {
   const from = process.env.TWILIO_WHATSAPP_FROM
-  const araditNumber = process.env.ARADIT_WHATSAPP_NUMBER || '972523983394'
   if (!from) throw new Error('TWILIO_WHATSAPP_FROM is not configured')
 
   const client = getClient()
-  const lines = [
-    `ליד חדש שולם — Multibrawn שבת חתן`,
+  await client.messages.create({
+    from: `whatsapp:${from}`,
+    to: toWhatsAppAddress(araditNumber()),
+    body: buildAraditSummary(lead),
+  })
+}
+
+/** Shared by every channel so Aradit sees an identical summary regardless of transport. */
+export function buildAraditSummary(lead: LeadRecord): string {
+  return [
+    'ליד חדש שולם — Multibrawn שבת חתן',
     `שם: ${lead.contactName} | טלפון: ${lead.phone}`,
     lead.email ? `אימייל: ${lead.email}` : null,
     lead.coupleNames ? `חתן וכלה: ${lead.coupleNames}` : null,
@@ -46,15 +65,13 @@ export async function sendLeadToAradit(lead: LeadRecord): Promise<void> {
     `אורחים: ${lead.guestsCount}${lead.roomsCount ? ` | חדרים: ${lead.roomsCount}` : ''}`,
     `אזור: ${lead.region}`,
     lead.kashrutLevel ? `כשרות: ${lead.kashrutLevel}` : null,
+    lead.prayerNusach ? `נוסח: ${lead.prayerNusach}` : null,
     lead.venueBudget ? `תקציב מתחם: ${lead.venueBudget}` : null,
     lead.priorities ? `עדיפויות: ${lead.priorities}` : null,
+    lead.answerDeadline ? `צריכים תשובה עד: ${lead.answerDeadline}` : null,
     lead.notes ? `הערות: ${lead.notes}` : null,
     `מזהה תשלום: ${lead.paymentId ?? '-'}`,
-  ].filter(Boolean)
-
-  await client.messages.create({
-    from: `whatsapp:${from}`,
-    to: toWhatsAppAddress(araditNumber),
-    body: lines.join('\n'),
-  })
+  ]
+    .filter(Boolean)
+    .join('\n')
 }
